@@ -1,5 +1,3 @@
-# Abstract Syntax Tree (AST) Type Reference
-
 Below is a visual reference of the AST elements that are available:
 
 * Tr.Annotation - `@SuppressWarnings("ALL")`
