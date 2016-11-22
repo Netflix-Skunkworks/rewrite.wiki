@@ -1,6 +1,3 @@
-
-# Finding Method Invocations
-
 Rewrite provides an AspectJ-inspired shorthand for performing type-aware method searching in a body of code. The search utility is type-aware on the target type of the invocation (even if it is implicit because of a static import or has an unspecified target of `this`) as well as the types of any arguments present. It is not necessary to attempt to match on return type, since no two methods can co-exist that have the same target and arguments but vary only in return type.
 
 To understand the search options at your disposal, let's start with a sample class:
