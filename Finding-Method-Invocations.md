@@ -51,7 +51,7 @@ We can retrieve a list of the `Tr.MethodInvocation` instances for all four state
 ```java
 cu.findMethods("com.a.A foo()");
 cu.getClasses().get(0).findMethods("com.a.A foo()");
-cu.firstClass().findMethods("com.a.A foo()"); // shorthand for getClasses().get(0)
+cu.getFirstClass().findMethods("com.a.A foo()"); // shorthand for getClasses().get(0)
 ```
 
 Notice that we can search for the method invocations from either the `Tr.CompilationUnit` level (the whole source file) or the `Tr.ClassDecl` level (an individual type inside of that source file). Which one you use depends on whether you require information about the invocation's enclosing type for your work.
