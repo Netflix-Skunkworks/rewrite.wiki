@@ -1,5 +1,3 @@
-# Finding fields
-
 Rewrite provides a shortcut to find fields of a certain type and locate classes that inherit fields of a type from their type hierarchy.
 
 Here is a sample class hierarchy:
