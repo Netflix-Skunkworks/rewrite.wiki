@@ -53,7 +53,70 @@ You are free to override `reduce` in your visitor to provide a custom aggregatio
 
 ## Cursors
 
-Cursors maintain the stack of AST nodes that led to a particular invocation of one of the `visit` methods inside an `AstVisitor`. Inside any `visit` method, you can access the current cursor by calling `cursor()`.
+Cursors maintain the stack of AST nodes that led to a particular invocation of one of the `visit` methods inside an `AstVisitor`. Inside any `visit` method, you can access the current cursor by calling `cursor()`. Note that the cursor that `cursor()` returns is relative to the first node visited.
 
+Consider this visitor:
 
+```java
+class CallEmptyListCursor extends AstVisitor<Cursor> {
+    @Override
+    public Cursor visitMethodInvocation(@NotNull Tr.MethodInvocation meth) {
+          if(meth.getSimpleName().equals("emptyList"))
+              return cursor();
+          return super.visitMethodInvocation(meth);
+      }
+}
+```
 
+Here is our sample source file:
+
+```java
+import static java.util.Collections.*;
+public class A {
+	public void foo() {
+		List l = emptyList();
+	}
+}
+```
+
+First, we will visit this AST starting at the compilation unit level, and print out the types of the AST elements in the path:
+
+```java
+Tr.CompilationUnit a = parser.parse(a);
+Cursor c = new CallEmptyListCursor().visit(a);
+```
+
+The path elements of cursor `c` are as follows in order:
+
+| Type  			  | Description           
+| -------------       | -------------         
+| Tr.CompilationUnit  | The entire source file 
+| Tr.ClassDecl        | Class `A`
+| Tr.Block            | The body of class `A`
+| Tr.MethodDecl       | The method declaration `foo`
+| Tr.Block            | The body of method declaration `foo`
+| Tr.VariableDecls    | The variable declaration statement `List l = ...`
+| Tr.NamedVar         | The named variable `l` and it's assignment
+| Tr.MethodInvocation | The assignment of `l`, which is a call to `emptyList`
+
+Were we to perform the same visit, but beginning at the method invocation, the cursor path would start at the `Tr.MethodDecl` rather than `Tr.CompilationUnit`:
+
+```java
+Cursor c = new CallEmptyListCursor().visit(a.getFirstClass().methods().get(0));
+```
+
+Given an instance of an AST node, it is always possible to derive its cursor relative to the whole compilation unit by calling `cursor(Tree)` on the `Tr.CompilationUnit`. This returns the same cursor we have tabled above:
+
+```
+Tr.CompilationUnit a = ...
+Tr.MethodInvocation emptyList = ...
+a.cursor(emptyList)
+```
+
+This is useful when you retrieve AST elements from some higher-level code search concept ([finding annotations](https://github.com/Netflix/rewrite/wiki/Finding-Annotations), [method invocations](https://github.com/Netflix/rewrite/wiki/Finding-Method-Invocations),  [fields](https://github.com/Netflix/rewrite/wiki/Finding-Fields), etc.) and want to contextualize your search results. The following filters for method invocations of `Collections.emptyList` that are enclosed inside the `foo` method declaration:
+
+```java
+Tr.CompilationUnit a = ...
+a.findMethodCalls("java.util.Collections emptyList()").stream()
+	.filter(m -> a.cursor(m).enclosingMethod().getSimpleName().equals("foo"));
+```
