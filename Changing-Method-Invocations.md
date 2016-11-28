@@ -22,9 +22,19 @@ Changing a method name looks like this:
 ```java
 Tr.CompilationUnit cu = parser.parse(asList(a, b)).get(1);
 String diff = cu.refactor(tx -> {
-	cu.findMethodCalls("A foo()")
-		.forEach(m -> tx.changeName(m, "bar"));
+	cu.findMethodCalls("A foo()").forEach(m ->
+		tx.changeMethodName(m, "bar")
+	);
 }).diff();
+```
+
+Equivalently, and more succinctly:
+
+```java
+Tr.CompilationUnit cu = parser.parse(asList(a, b)).get(1);
+String diff = cu.refactor()
+	.changeMethodName(cu.findMethodCalls("A foo()"), "bar")
+	.diff();
 ```
 
 The resulting diff is:
@@ -72,13 +82,23 @@ Below is an example of changing the target of a method invocation on `A1 foo()` 
 
 ```java
 Tr.CompilationUnit cu = parser.parse(asList(a, b)).get(1);
+String diff = cu.refactor()
+	.changeMethodTarget(cu.findMethodCalls("A1 foo()"), "a2")
+	.diff();
+```
+
+We can be more general about this rule by locating a field of `A2` to use, regardless of its name:
+
+```java
+Tr.CompilationUnit cu = parser.parse(asList(a, b)).get(1);
 String diff = cu.refactor(tx -> {
   cu.getClasses().forEach(clazz -> {
     clazz.findFields(A2.class).stream()
       .findAny()
       .ifPresent(field -> {
         Tr.VariableDecls.NamedVar a2 = field.getVars().get(0);
-        cu.findMethodCalls("A1 foo()").forEach(m -> tx.changeTarget(m, a2));
+        tx.changeMethodTarget(
+	        cu.findMethodCalls("A1 foo()"), a2);
       });
   });
 }).diff();
@@ -93,7 +113,7 @@ String diff = cu.refactor(tx -> {
 }).diff();
 ```
 
-## Insert and reorder arguments
+## Insert, delete, and reorder arguments
 
 ```java
 public interface A { 
@@ -115,7 +135,29 @@ The following insert argument refactor changes `a.foo(1)` to `a.foo(2, 1)`. Noti
 
 ```java
 Tr.CompilationUnit cu = parser.parse(asList(a, b)).get(1);
-String diff = cu.refactor(tx -> {
-	cu.findMethodCalls("A foo(int)").forEach(m -> tx.insertArgument(m, 0, 2));
-}).diff();
+String diff = cu.refactor()
+	.insertArgument(cu.findMethodCalls("A foo(int)"), 0, 2))
+	.diff();
 ```
+
+To reverse the operation by deleting the first argument, changing statement 2 from `a.foo(1, 2)` to `a.foo(2)`:
+
+```java
+Tr.CompilationUnit cu = parser.parse(asList(a, b)).get(1);
+String diff = cu.refactor()
+	.deleteArgument(cu.findMethodCalls("A foo(int, int)"), 0))
+	.diff();
+```
+
+Lastly, we may reorder the arguments:
+
+```java
+Tr.CompilationUnit cu = parser.parse(asList(a, b)).get(1);
+List<Tr.MethodInvocation> foos = cu.findMethodCalls("A foo(int, int)");
+String diff = cu.refactor()
+	.reorderArguments(foos, "n", "m")
+		.setOriginalParamNames("m", "n")
+	.diff();
+```
+
+The call to `setOriginalParamNames` is optional if the source code for `foo` is available on the classpath or as one of the source files that is being parsed.
