@@ -1,3 +1,17 @@
+Rewrite includes a custom Abstract Syntax Tree (AST) supporting Java 8 language features that encodes the structure and formatting of your source code. The AST is printable to reconstitute the source code, including its original formatting.
+
+Rewrite provides high-level search functions and refactoring functions that can transform the AST.
+
+## Type-awareness
+
+The AST is imbued with information about types (and their type hierarchies) of expressions and statements in your code. These types are derived from the classpath as well as the 
+
+## Serializable
+
+Rewrite's AST is non-cyclic and all types implement `Serializable`, so can be serialized by any Java serialization framework. This allows us to batch parse our entire codebase into Rewrite AST and then serialize it to disk for efficient code search and refactoring across the entire codebase.
+
+## Index of AST types with examples
+
 Below is a visual reference of the AST elements that are available:
 
 * Tr.Annotation - `@SuppressWarnings("ALL")`
