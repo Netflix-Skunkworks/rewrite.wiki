@@ -39,7 +39,7 @@ Static imports are added after any non-static imports, similar to IntelliJ IDEA'
 
 ## Adding imports only if the type is referenced
 
-Passing true to an optional last parameter adds the import only if a reference to the type is found somewhere in the AST. This feature is used by [Change Type](https://github.com/Netflix/rewrite/wiki/Change-Type) to add an import only if a type was changed somewhere in the file (and of course if that import didn't already exist).
+Passing true to an optional last parameter adds the import only if a reference to the type is found somewhere in the AST. This feature is used by [Change Type](https://github.com/Netflix/rewrite/wiki/Changing-Types) to add an import only if a type was changed somewhere in the file (and of course if that import didn't already exist).
 
 ```java
 cu.refactor()
