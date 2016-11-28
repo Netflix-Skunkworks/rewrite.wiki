@@ -37,6 +37,17 @@ cu.refactor().addImport(Collections.class, "emptyList").fix();
 
 Static imports are added after any non-static imports, similar to IntelliJ IDEA's default import ordering.
 
+## Adding imports only if the type is referenced
+
+Passing true to an optional last parameter adds the import only if a reference to the type is found somewhere in the AST. This feature is used by [Change Type](https://github.com/Netflix/rewrite/wiki/Change-Type) to add an import only if a type was changed somewhere in the file (and of course if that import didn't already exist).
+
+```java
+cu.refactor()
+	.addImport(List.class, true)
+	.fix();
+```
+
+
 ## Removing imports
 
 Starting with a class with an unnecessary dependency:
